@@ -36,6 +36,7 @@ import { posthog, isPostHogEnabled, identify, resetIdentity, track } from '@/lib
 import { configureRevenueCat, loginRevenueCat, logoutRevenueCat } from '@/lib/purchases'
 import { SubscriptionProvider } from '@/contexts/SubscriptionContext'
 import { ToastProvider } from '@/contexts/ToastContext'
+import { SkinProvider } from '@/contexts/SkinContext'
 import i18n, { initI18n } from '@/lib/i18n'
 import OfflineBanner from '@/components/OfflineBanner'
 import OfflineOverlay from '@/components/OfflineOverlay'
@@ -215,60 +216,58 @@ function RootLayout() {
       <I18nextProvider i18n={i18n}>
         <MaybePostHogProvider>
           <QueryClientProvider client={queryClient}>
-          <SubscriptionProvider>
-            <ToastProvider>
-            <SafeAreaProvider>
-              <GestureHandlerRootView style={{ flex: 1, backgroundColor: BG }}>
-                <BottomSheetModalProvider>
-                  <StatusBar
-                    style="light"
-                    translucent={Platform.OS === 'android'}
-                    backgroundColor={Platform.OS === 'android' ? BG : undefined}
-                  />
-                  <ThemeProvider value={customDarkTheme}>
-                    <View style={{ flex: 1, backgroundColor: BG }}>
-                      <Stack ref={navigationRef} screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: BG } }}>
+            <SubscriptionProvider>
+              <SkinProvider>
+              <ToastProvider>
+              <SafeAreaProvider>
+                <GestureHandlerRootView style={{ flex: 1, backgroundColor: BG }}>
+                  <BottomSheetModalProvider>
+                    <StatusBar
+                      style="light"
+                      translucent={Platform.OS === 'android'}
+                      backgroundColor={Platform.OS === 'android' ? BG : undefined}
+                    />
+                    <ThemeProvider value={customDarkTheme}>
+                      <View style={{ flex: 1, backgroundColor: BG }}>
+                        <Stack ref={navigationRef} screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: BG } }}>
 
-                        {/* ── Unauthenticated screens ──────────────────────────────────
-                        Accessible only when signed out. When isAuthed flips to true,
-                        Stack.Protected removes these and Expo Router auto-redirects to
-                        the first accessible authenticated screen. */}
-                        <Stack.Protected guard={!isAuthed}>
-                          <Stack.Screen name="index" />
-                          <Stack.Screen name="(auth)" />
-                        </Stack.Protected>
+                          {/* ── Unauthenticated screens ── */}
+                          <Stack.Protected guard={!isAuthed}>
+                            <Stack.Screen name="index" />
+                            <Stack.Screen name="(auth)" />
+                          </Stack.Protected>
 
-                        {/* ── Onboarding screens ───────────────────────────────────────
-                        Shown when signed in but onboarding not yet completed. */}
-                        <Stack.Protected guard={!!isAuthed && onboardingCompleted === false}>
-                          <Stack.Screen name="(onboarding)" />
-                        </Stack.Protected>
+                          {/* ── Onboarding screens ── */}
+                          <Stack.Protected guard={!!isAuthed && onboardingCompleted === false}>
+                            <Stack.Screen name="(onboarding)" />
+                          </Stack.Protected>
 
-                        {/* ── Authenticated screens ────────────────────────────────────
-                        Accessible only when signed in + onboarding done. */}
-                        <Stack.Protected guard={!!isAuthed && onboardingCompleted === true}>
-                          <Stack.Screen name="(tabs)" />
-                          <Stack.Screen name="detail/[id]" />
-                          <Stack.Screen name="settings" />
-                          <Stack.Screen name="support" />
-                        </Stack.Protected>
+                          {/* ── Authenticated screens ── */}
+                          <Stack.Protected guard={!!isAuthed && onboardingCompleted === true}>
+                            <Stack.Screen name="(tabs)" />
+                            <Stack.Screen name="detail/[id]" />
+                            <Stack.Screen name="settings" />
+                            <Stack.Screen name="support" />
+                            <Stack.Screen name="scan" />
+                            <Stack.Screen name="analysis" />
+                          </Stack.Protected>
 
-                        {/* ── Always-public screens — declared LAST so they don't become
-                        the default redirect target when a protected group flips. ── */}
-                        <Stack.Screen name="upgrade" />
-                        <Stack.Screen name="privacy" />
-                        <Stack.Screen name="terms" />
-                      </Stack>
-                      <ScreenTracker />
-                      <OfflineBanner />
-                      <OfflineOverlay />
-                    </View>
-                  </ThemeProvider>
-                </BottomSheetModalProvider>
-              </GestureHandlerRootView>
-            </SafeAreaProvider>
-            </ToastProvider>
-          </SubscriptionProvider>
+                          {/* ── Always-public screens ── */}
+                          <Stack.Screen name="upgrade" />
+                          <Stack.Screen name="privacy" />
+                          <Stack.Screen name="terms" />
+                        </Stack>
+                        <ScreenTracker />
+                        <OfflineBanner />
+                        <OfflineOverlay />
+                      </View>
+                    </ThemeProvider>
+                  </BottomSheetModalProvider>
+                </GestureHandlerRootView>
+              </SafeAreaProvider>
+              </ToastProvider>
+              </SkinProvider>
+            </SubscriptionProvider>
           </QueryClientProvider>
         </MaybePostHogProvider>
       </I18nextProvider>

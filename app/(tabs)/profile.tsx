@@ -14,21 +14,20 @@ import { supabase } from '@/lib/supabase'
 import { track } from '@/lib/analytics'
 import { adjustBrightness } from '@/lib/utils'
 import {
-    ACCENT,
-    ACCENT_BORDER,
-    BG,
-    TEXT_PRIMARY,
-    TEXT_SECONDARY,
-    TEXT_TERTIARY,
+    ACCENT, ACCENT_DIM, ACCENT_BORDER, ACCENT_LIGHT,
+    BG, TEXT_PRIMARY, TEXT_SECONDARY, TEXT_TERTIARY,
 } from '@/lib/theme'
 import { TAB_BAR_CLEARANCE } from '@/components/TabBar'
 import { demoUser } from '@/lib/mockData'
 import { useProfile } from '@/hooks/useProfile'
+import { useSkin } from '@/contexts/SkinContext'
+import { skinTypeLabel, statusColor, formatScanDate } from '@/lib/skincare'
 
 export default function ProfileScreen() {
     const insets = useSafeAreaInsets()
     const { isPremium, customerInfo } = useSubscription()
     const { data: profile } = useProfile()
+    const { latestScan, history } = useSkin()
     const [signOutModal, setSignOutModal] = useState(false)
     const [signingOut, setSigningOut] = useState(false)
     const [errorModal, setErrorModal] = useState<string | null>(null)
@@ -79,6 +78,37 @@ export default function ProfileScreen() {
                 <Text style={s.metaText}>{demoUser.role} · {demoUser.teamName}</Text>
                 <Text style={s.metaText}>{profile?.email ?? demoUser.email}</Text>
             </Card>
+
+            {/* ── Skin Summary ── */}
+            {latestScan ? (
+                <Card style={s.skinCard}>
+                    <View style={s.skinRow}>
+                        <View style={s.skinScore}>
+                            <Text style={s.skinScoreNum}>{latestScan.overallScore}</Text>
+                            <Text style={s.skinScoreLbl}>Score</Text>
+                        </View>
+                        <View style={{ flex: 1, gap: 4 }}>
+                            <Text style={s.skinTitle}>Skin Health</Text>
+                            <View style={s.skinTypeBadge}>
+                                <Text style={s.skinTypeText}>{skinTypeLabel(latestScan.skinType)} Skin</Text>
+                            </View>
+                            <Text style={s.skinDate}>{history.length} scan{history.length !== 1 ? 's' : ''} · Last {formatScanDate(latestScan.date)}</Text>
+                        </View>
+                        <Pressable onPress={() => router.push('/scan')} style={s.scanBtn}>
+                            <Text style={s.scanBtnText}>Scan</Text>
+                        </Pressable>
+                    </View>
+                </Card>
+            ) : (
+                <Pressable onPress={() => router.push('/scan')} style={({ pressed }) => [s.skinCta, pressed && { opacity: 0.85 }]}>
+                    <Text style={s.skinCtaEmoji}>🫧</Text>
+                    <View style={{ flex: 1 }}>
+                        <Text style={s.skinCtaTitle}>Start your skin scan</Text>
+                        <Text style={s.skinCtaSub}>AI analysis in seconds</Text>
+                    </View>
+                    <Text style={{ color: ACCENT_LIGHT, fontSize: 18 }}>→</Text>
+                </Pressable>
+            )}
 
             {isPremium ? (
                 <Card style={[s.planCard, { borderColor: ACCENT_BORDER }]}>
@@ -237,4 +267,37 @@ const s = StyleSheet.create({
         paddingVertical: 10,
     },
     signOutText: { color: 'rgba(255,255,255,0.45)', fontSize: 14, fontWeight: '500' },
+
+    skinCard: { padding: 14 },
+    skinRow: { flexDirection: 'row', gap: 14, alignItems: 'center' },
+    skinScore: {
+        width: 54, height: 54, borderRadius: 14,
+        backgroundColor: ACCENT_DIM, borderWidth: 1, borderColor: ACCENT_BORDER,
+        alignItems: 'center', justifyContent: 'center',
+    },
+    skinScoreNum: { fontSize: 20, fontWeight: '800', color: ACCENT_LIGHT },
+    skinScoreLbl: { fontSize: 9, color: TEXT_TERTIARY, textTransform: 'uppercase', letterSpacing: 0.3 },
+    skinTitle: { fontSize: 14, fontWeight: '700', color: TEXT_PRIMARY },
+    skinTypeBadge: {
+        alignSelf: 'flex-start',
+        paddingHorizontal: 8, paddingVertical: 2,
+        backgroundColor: ACCENT_DIM, borderRadius: 6,
+        borderWidth: 1, borderColor: ACCENT_BORDER,
+    },
+    skinTypeText: { fontSize: 11, color: ACCENT_LIGHT, fontWeight: '600' },
+    skinDate: { fontSize: 11, color: TEXT_TERTIARY },
+    scanBtn: {
+        paddingHorizontal: 12, paddingVertical: 7,
+        backgroundColor: ACCENT_DIM, borderRadius: 9,
+        borderWidth: 1, borderColor: ACCENT_BORDER,
+    },
+    scanBtnText: { fontSize: 12, color: ACCENT_LIGHT, fontWeight: '700' },
+    skinCta: {
+        flexDirection: 'row', alignItems: 'center', gap: 12,
+        padding: 14, borderRadius: 14,
+        backgroundColor: ACCENT_DIM, borderWidth: 1, borderColor: ACCENT_BORDER,
+    },
+    skinCtaEmoji: { fontSize: 24 },
+    skinCtaTitle: { fontSize: 14, fontWeight: '700', color: TEXT_PRIMARY },
+    skinCtaSub: { fontSize: 12, color: TEXT_SECONDARY },
 })
